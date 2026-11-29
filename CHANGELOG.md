@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Pixel art: `Sprite` draws text-grid art with block characters, in `half` (1x2 pixels per cell), `sextant` (2x3) or `octant` (2x4) mode, animated from a list of frames, with `$token` colors that follow the theme.
+- `Owl`, the tui-z mascot: idle, calm, sleep and dance loops, hop / wave / look one-shots, six emotes (`owl.play("love")`) and eleven accessories (`Owl(wear=["top_hat", "monocle"])`) that follow the head in every pose.
+- The showcase has a Mascot tab (press 8), with a playground and example cards, and a small owl in the Themes sidebar.
+
 ## [0.2.0] - 2026-11-26
 
 ### Added

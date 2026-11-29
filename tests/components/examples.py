@@ -33,6 +33,7 @@ from tui_z import (
     LineChart,
     LogView,
     NotificationCenter,
+    Owl,
     Panel,
     Progress,
     RadioGroup,
@@ -43,6 +44,7 @@ from tui_z import (
     Spacer,
     Sparkline,
     Spinner,
+    Sprite,
     Stat,
     Switch,
     Table,
@@ -107,6 +109,9 @@ EXAMPLES: dict[type, Callable[[str], Widget]] = {
     Progress: lambda cls: Progress(40, 100, cls, label="sync"),
     Spinner: lambda cls: Spinner("loading", cls),
     NotificationCenter: lambda cls: NotificationCenter(cls=cls),
+    # art
+    Sprite: lambda cls: Sprite([".R.\nRRR", ("R.R\n.R.", 0.1)], {"R": "#e05570"}, cls),
+    Owl: Owl,
 }
 
 # Components whose width comes from a parameter, not the user cls

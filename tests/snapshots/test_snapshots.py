@@ -34,6 +34,7 @@ from tui_z import (
     LogView,
     Notification,
     NotificationCenter,
+    Owl,
     Panel,
     Progress,
     RadioGroup,
@@ -43,6 +44,7 @@ from tui_z import (
     Spacer,
     Sparkline,
     Spinner,
+    Sprite,
     Stat,
     Switch,
     Table,
@@ -136,9 +138,28 @@ def feedback() -> Iterable[Widget]:
     yield NotificationCenter(cls="h-6 mt-1", id="center")
 
 
+HEART = ".RR.RR.\nRRRRRRR\n.RRRRR.\n..RRR..\n...R..."
+
+
+def sprites() -> Iterable[Widget]:
+    still = {"animate": False}  # first frame only: snapshots can't wait for timers
+    yield Row(Owl("mr-2", **still), Owl("mr-2", pose="blink", **still), Owl("mr-2", pose="squash", **still),
+              Owl("mr-2", pose="love+heart2", **still), Owl("mr-2", pose="dance_left", **still), cls="h-auto mb-1")
+    yield Row(Owl("mr-2", wear=["top_hat", "monocle", "bow_tie"], **still),
+              Owl("mr-2", wear=["party_hat", "sunglasses"], **still), Owl("mr-2", wear=["cap", "headphones"], **still),
+              Owl("mr-2", wear=["crown", "scarf"], **still), Owl("mr-2", wear=["glasses", "flower"], **still),
+              cls="h-auto mb-1")
+    # No octant owl: Python < 3.14 doesn't know octants (Unicode 16), so the SVG's id
+    # hash, which uses repr() of the text, differs by Python version even though the
+    # picture doesn't. Unit tests check the octant glyphs.
+    yield Row(Owl("mr-2", mode="sextant", **still),
+              Owl("mr-2", scale=2, **still), Sprite(HEART, {"R": "#e05570"}, "mr-2"),
+              Sprite(HEART, {"R": "$primary"}, scale=2), cls="h-auto")
+
+
 GALLERIES: dict[str, Callable[[], Iterable[Widget]]] = {
     "layout": layout, "content": content, "data": data, "charts": charts, "controls": controls,
-    "navigation": navigation, "feedback": feedback,
+    "navigation": navigation, "feedback": feedback, "sprites": sprites,
 }
 
 
