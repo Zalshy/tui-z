@@ -925,9 +925,10 @@ class Showcase(TwApp):
 
     def _tick_owls(self) -> None:
         for owl_id, emote in OWL_EXAMPLES:
-            owl = self.query_one(f"#{owl_id}", Owl)
-            if owl.is_on_screen and owl.playing == owl.animation:  # not in the middle of an emote
-                owl.play(emote)
+            # query, not query_one: the timer can fire while the app is tearing the screen down
+            for owl in self.query(f"#{owl_id}").results(Owl):
+                if owl.is_on_screen and owl.playing == owl.animation:  # not in the middle of an emote
+                    owl.play(emote)
 
     def action_random_toast(self) -> None:
         self.last_toast = random.choice(TOAST_IDEAS)

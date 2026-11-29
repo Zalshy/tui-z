@@ -122,3 +122,14 @@ async def test_sidebar_owl_is_fully_visible(showcase_module, size):
         await pilot.pause()
         owl = app.query_one("#sidebar-owl", Owl)
         assert owl.region.size == owl.cell_size and app.screen.region.contains_region(owl.region)
+
+
+async def test_owl_timer_survives_the_screen_going_away(showcase_module):
+    """The emote timer can fire while the app shuts down (seen on a slow CI runner)."""
+    app = showcase_module.Showcase()
+    app.live = False
+    async with app.run_test(size=(120, 40)) as pilot:
+        await pilot.pause()
+        await app.query_one("#tabs", TabView).remove()  # what teardown does: the widgets go, the timer stays
+        await pilot.pause()
+        app._tick_owls()  # no NoMatches
