@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
 ### Added
 
 - Pixel art: `Sprite` draws text-grid art with block characters, in `half` (1x2 pixels per cell), `sextant` (2x3) or `octant` (2x4) mode, animated from a list of frames, with `$token` colors that follow the theme.
