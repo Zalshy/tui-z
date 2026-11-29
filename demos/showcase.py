@@ -2,7 +2,7 @@
 
     uv run python demos/showcase.py
 
-Keys: 1-7 switch tab · [ / ] previous/next theme · b themes sidebar ·
+Keys: 1-8 switch tab · [ / ] previous/next theme · b themes sidebar ·
 i inbox · t send a toast · d open a dialog · q quit
 Click a theme in the sidebar to switch.
 """
@@ -40,6 +40,7 @@ from tui_z import (
     LineChart,
     LogView,
     NotificationCenter,
+    Owl,
     Panel,
     Progress,
     RadioGroup,
@@ -504,6 +505,80 @@ def utilities() -> ComposeResult:
 
 
 # --------------------------------------------------------------------------- #
+# Mascot
+# --------------------------------------------------------------------------- #
+
+# Example owls replay their emote every few seconds: (id, emote).
+OWL_EXAMPLES = (("owl-welcome", "wave"), ("owl-success", "happy"), ("owl-error", "sad"),
+                ("owl-warning", "surprised"), ("owl-search", "confused"), ("owl-like", "love"),
+                ("owl-review", "look"), ("owl-admin", "happy"))
+
+
+def owl_card(owl: Owl, title: str, *lines: Text) -> Panel:
+    return Panel(Row(owl, Col(*lines, cls="w-fr ml-2 pt-2")), title=title)
+
+
+OWL_LOOPS = [n for n in Owl.ANIMATIONS if n in Owl.LOOPS]
+OWL_ONCE = [n for n in Owl.ANIMATIONS if n not in Owl.LOOPS]
+
+
+def mascot() -> ComposeResult:
+    yield Grid(
+        Panel(
+            Row(Owl("mr-3", animation="dance", id="stage-owl"),
+                Col(Text("owl.play('dance')", "text-primary", id="owl-playing"),
+                    Text("Loops until another loop is picked.", "w-full text-muted", id="owl-note"),
+                    cls="w-fr pt-2"),
+                cls="h-auto"),
+            title="Stage", subtitle="Owl",
+        ),
+        Panel(
+            Row(Col(Label("Loop"), RadioGroup(OWL_LOOPS, OWL_LOOPS.index("dance"), id="owl-loop"), cls="w-14"),
+                Col(Label("Play once"),
+                    Select([(n.capitalize(), n) for n in OWL_ONCE], value="happy", allow_blank=False,
+                           id="owl-once", cls="mb-1"),
+                    Button("Play", "text-primary border-primary", name="owl-play"),
+                    cls="w-fr"),
+                cls="h-auto mb-1"),
+            Label("Wear"),
+            Grid(*[Checkbox(a.replace("_", " "), id=f"wear-{a}") for a in Owl.ACCESSORIES],
+                 cls="grid-cols-2 lg:grid-cols-3"),
+            title="Controls", subtitle="RadioGroup · Select · Button · Checkbox",
+        ),
+        cls="grid-cols-1 md:grid-cols-2 gap-1",
+    )
+
+    yield Text("Examples", SECTION)
+    yield Grid(
+        owl_card(Owl(wear=["top_hat", "monocle", "bow_tie"], id="owl-welcome"), "Welcome",
+                 Text("Welcome to tui-z", "bold text-primary"), Text("Press ? for help · q to quit", "text-muted")),
+        owl_card(Owl(id="owl-success"), "Deploy",
+                 Text("✓ Deploy finished", "bold text-success"), Text("12 services · 48 s", "text-muted")),
+        owl_card(Owl(id="owl-error"), "Build",
+                 Text("✗ Build failed", "bold text-error"), Text("3 tests failing in api/", "text-muted")),
+        owl_card(Owl(id="owl-warning"), "Disk",
+                 Text("! Disk 91% full", "bold text-warning"), Text("Clean up /var/log?", "text-muted")),
+        owl_card(Owl(id="owl-search"), "Search",
+                 Text("No results for “fliers”", "bold"), Text("Did you mean “flyers”?", "text-muted")),
+        owl_card(Owl(animation="sleep", wear=["scarf"]), "Inbox",
+                 Text("All caught up", "bold"), Text("Nothing new since 09:12", "text-muted")),
+        owl_card(Owl(animation="dance", wear=["party_hat"]), "Release",
+                 Text("v0.3.0 is out!", "bold text-purple"), Text("Owl approves the changelog", "text-muted")),
+        owl_card(Owl(animation="calm"), "Focus",
+                 Text("Focus mode · 25:00", "bold text-info"), Text("Notifications muted", "text-muted")),
+        owl_card(Owl(id="owl-like"), "Activity",
+                 Text("♥ Ada liked your PR", "bold text-pink"), Text("#42 · Add the owl mascot", "text-muted")),
+        owl_card(Owl(wear=["glasses"], id="owl-review"), "Review",
+                 Text("2 comments on #42", "bold"), Text("“Nice owl. Hat next?”", "text-muted")),
+        owl_card(Owl(animation="calm", wear=["headphones"]), "Now playing",
+                 Text("♪ Lo-fi beats to code to", "bold text-purple"), Text("1:24 / 3:05", "text-muted")),
+        owl_card(Owl(wear=["crown", "sunglasses"], id="owl-admin"), "Account",
+                 Text("Pro plan · active", "bold text-warning"), Text("Renews Jan 1", "text-muted")),
+        cls="grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1",
+    )
+
+
+# --------------------------------------------------------------------------- #
 # Palette (verify each theme) + native Textual widgets
 # --------------------------------------------------------------------------- #
 
@@ -552,6 +627,7 @@ TABS = (
     ("dashboard", "Dashboard", dashboard), ("components", "Components", components),
     ("controls", "Controls", controls), ("notifications", "Notifications", notifications),
     ("utilities", "Utilities", utilities), ("palette", "Palette", palette), ("native", "Native", native),
+    ("mascot", "Mascot", mascot),
 )
 TOAST_IDEAS = [
     ("Order filled · 0.61 SOL", "Fill", "success"), ("Feed lag 2.1 s", "Feed", "warning"),
@@ -602,11 +678,15 @@ class Showcase(TwApp):
         # -- body: themes sidebar + tabs + inbox sidebar -----------------------------
         with Row(cls="h-fr"):
             with Sidebar(title="Themes", width="w-26", id="sidebar"):
-                yield ThemeSwitcher()
-                yield Divider("mt-1")
-                yield KeyValue([("1-7", "tabs"), ("[ ]", "theme"), ("b / i", "sidebars"), ("t", "toast"),
-                                ("d", "dialog"), ("q", "quit")], "px-1 mt-1", key_cls="text-primary bold")
-                yield Spacer("h-fr")
+                # the top scrolls when the terminal is short, so the owl and palette stay in view
+                yield Scroll(
+                    ThemeSwitcher(),
+                    Divider("mt-1"),
+                    KeyValue([("1-8", "tabs"), ("[ ]", "theme"), ("b / i", "sidebars"), ("t", "toast"),
+                              ("d", "dialog"), ("q", "quit")], "px-1 mt-1", key_cls="text-primary bold"),
+                    cls="scrollbar-none",
+                )
+                yield Owl("ml-1 mt-1 mb-1", animation="calm", id="sidebar-owl")
                 yield Text("Palette", "text-muted bold uppercase tracking-wide px-1")
                 yield Row(*[Text("  ", f"bg-{c}") for c in PALETTE], cls="px-1 mb-1")
             with TabView(id="tabs", cls="w-fr h-full"):
@@ -653,6 +733,7 @@ class Showcase(TwApp):
         self.set_interval(0.9, self._tick_log)
         self.set_interval(2.5, self._tick_decision)
         self.set_interval(0.2, self._tick_jobs)
+        self.set_interval(4.5, self._tick_owls)
         self._tick_clock()
 
     @property
@@ -746,8 +827,14 @@ class Showcase(TwApp):
     def on_radio_group_changed(self, event: RadioGroup.Changed) -> None:
         if event.group.id == "ticket-sizing":
             self.w_state.set("Sizing", event.value)
+        elif event.group.id == "owl-loop":
+            self._play_owl(event.value)
 
     def on_checkbox_changed(self, event: Checkbox.Changed) -> None:
+        if (event.control.id or "").startswith("wear-"):
+            outfit = [a for a in Owl.ACCESSORIES if self.query_one(f"#wear-{a}", Checkbox).value]
+            self.query_one("#stage-owl", Owl).wear(*outfit)
+            return
         key = {"ticket-copy": "Copy wallets", "ticket-paper": "Paper"}.get(event.control.id or "")
         if key:
             self.w_state.set(key, "yes" if event.value else "no", "text-success" if event.value else "text-muted")
@@ -824,6 +911,23 @@ class Showcase(TwApp):
 
     def action_tab(self, tab: str) -> None:
         self.query_one("#tabs", TabView).active = tab
+
+    def _press_owl_play(self) -> None:
+        self._play_owl(self.query_one("#owl-once", Select).value)
+
+    def _play_owl(self, animation: str) -> None:
+        owl = self.query_one("#stage-owl", Owl)
+        owl.play(animation)
+        self.query_one("#owl-playing", Text).update(f"owl.play({animation!r})")
+        self.query_one("#owl-note", Text).update(
+            "Loops until another loop is picked." if animation in Owl.LOOPS
+            else f"Plays once, then back to {owl.animation!r}.")
+
+    def _tick_owls(self) -> None:
+        for owl_id, emote in OWL_EXAMPLES:
+            owl = self.query_one(f"#{owl_id}", Owl)
+            if owl.is_on_screen and owl.playing == owl.animation:  # not in the middle of an emote
+                owl.play(emote)
 
     def action_random_toast(self) -> None:
         self.last_toast = random.choice(TOAST_IDEAS)

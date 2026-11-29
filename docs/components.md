@@ -431,6 +431,53 @@ self.push_screen(
 
 Buttons are `(label, result)` or `(label, result, cls)`. With no buttons you get Cancel / OK. `cls` styles the panel (`PANEL_CLS`), and the screen behind it is dimmed.
 
+## Pixel art
+
+### `Sprite`
+
+Pixel art drawn with block characters. Art is a text grid: one character per pixel, `.` is transparent, and every other character is a key into the palette (`#hex`, or `$token` to follow the theme).
+
+```python
+HEART = """
+.RR.RR.
+RRRRRRR
+.RRRRR.
+..RRR..
+...R...
+"""
+Sprite(HEART, {"R": "#e05570"})
+Sprite(HEART, {"R": "$primary"}, scale=2)            # every pixel 2x2
+Sprite([(OPEN, 3.0), (BLINK, 0.15)], palette)        # frames: art, or (art, seconds)
+Sprite(frames, palette, loop=False)                  # stops on the last frame, then calls animation_finished()
+```
+
+`mode` sets how many pixels one cell holds:
+
+| Mode | Pixels per cell | 16x16 art takes | Needs |
+| --- | --- | --- | --- |
+| `half` (default) | 1x2, square | 16 x 8 cells | any terminal |
+| `sextant` | 2x3, near-square | 8 x 6 cells | Unicode 13 |
+| `octant` | 2x4, square | 8 x 4 cells | Unicode 16 (Ghostty, kitty, recent WezTerm) |
+
+A cell has only two colors. In `sextant` and `octant` modes, a cell's pixels can need more than two; it then keeps its two most common colors and maps the others to the nearer of them. `sprite.clashes()` lists those cells. `set_frames(...)` swaps the art at runtime, and a sprite on a hidden tab doesn't redraw.
+
+### `Owl`
+
+The tui-z mascot: a 14x14 pixel owl (14 x 7 cells), with squash and stretch on every hop.
+
+```python
+Owl()                                   # idle: blinks, looks around, hops now and then
+Owl(animation="calm")                   # loops: idle, calm, sleep, dance (Owl.LOOPS)
+owl.play("wave")                        # a one-shot: hop, wave, look, then back to the loop
+owl.play("love")                        # emotes: happy, love, surprised, confused, angry, sad
+Owl(pose="land")                        # one still frame (Owl.POSES)
+Owl(wear=["top_hat", "monocle"])        # accessories (Owl.ACCESSORIES)
+owl.wear("cap", "headphones")           # change outfit; owl.wear() takes everything off
+Owl(mode="octant")                      # 7 x 4 cells, see Sprite
+```
+
+Accessories: `top_hat`, `cap`, `party_hat`, `crown`, `headphones`, `glasses`, `sunglasses`, `monocle`, `bow_tie`, `scarf`, `flower`. They follow the head in every pose, so a hat bobs with each squash and hop. A hat adds 2 rows on top.
+
 ## Any Textual widget
 
 `tw()` adds utility classes to any widget and returns it:

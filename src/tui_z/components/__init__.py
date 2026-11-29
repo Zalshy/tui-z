@@ -8,6 +8,8 @@ from .data import LineView, LogView, Table, Ticker
 from .feedback import Alert, Dialog, Notification, NotificationCenter, Progress, Spinner, Toast, ToastStack
 from .layout import Box, Col, Divider, Grid, Panel, Row, Scroll, Spacer
 from .navigation import KeyHints, Sidebar, TabPane, Tabs, TabView
+from .owl import Owl
+from .sprite import Sprite
 
 __all__ = [
     "Alert",
@@ -32,6 +34,7 @@ __all__ = [
     "LogView",
     "Notification",
     "NotificationCenter",
+    "Owl",
     "Panel",
     "Progress",
     "RadioGroup",
@@ -42,6 +45,7 @@ __all__ = [
     "Spacer",
     "Sparkline",
     "Spinner",
+    "Sprite",
     "Stat",
     "Switch",
     "TabPane",
